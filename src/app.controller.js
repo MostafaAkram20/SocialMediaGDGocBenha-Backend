@@ -3,7 +3,7 @@ import authRouter from './modules/auth/auth.controller.js'
 import userRouter from './modules/user/user.controller.js'
 import postRouter from './modules/post/post.controller.js'
 import { PORT } from "../config/config.service.js"
-import { sendEmail } from "./utils/email/sendEmail.js"
+import { HTMLFormat, sendEmail } from "./utils/email/sendEmail.js"
 
 export default async function bootstrap(app, express) {
     app.use(express.json())
@@ -14,11 +14,16 @@ export default async function bootstrap(app, express) {
     app.use("/post", postRouter)
 
     app.get('/', async (req, res) => {
+        const html = HTMLFormat({
+            header:"Confirme your Email",
+            description:"OTP will be Expired in 2 minutes !!",
+            button:"OTP number",
+        })
         await sendEmail({ 
             to: 'mostafaakrm8@gmail.com',
             subject:"Social Media Application",
             text:"This is a Text",
-            html:"<h1>Hello</h1>",
+            html,
             
         })
         return res.status(200).json({ message: `Social Media App v1` })
