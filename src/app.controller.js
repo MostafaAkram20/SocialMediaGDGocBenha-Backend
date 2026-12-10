@@ -14,18 +14,6 @@ export default async function bootstrap(app, express) {
     app.use("/post", postRouter)
 
     app.get('/', async (req, res) => {
-        const html = HTMLFormat({
-            header:"Confirme your Email",
-            description:"OTP will be Expired in 2 minutes !!",
-            button:"OTP number",
-        })
-        await sendEmail({ 
-            to: 'mostafaakrm8@gmail.com',
-            subject:"Social Media Application",
-            text:"This is a Text",
-            html,
-            
-        })
         return res.status(200).json({ message: `Social Media App v1` })
     })
     app.use('{/*any}', (req, res) => {

@@ -3,6 +3,8 @@ import { accessRole_enum, gender_enum } from "../../utils/enums/user.enum.js"
 import { generateToken } from "../../utils/security/token.js"
 import { HASH_SALT } from "../../../config/config.service.js"
 import bcrypt from "bcrypt"
+import { generateOTP } from "../../utils/OTP/generateOTP.js"
+import { HTMLFormat, sendEmail } from "../../utils/email/sendEmail.js"
 
 export const signup = async ({ name, email, password, phone, gender, DOB } = {}) => {
     if (!name || !email || !password || !phone || !gender || !DOB) {
@@ -28,8 +30,23 @@ export const signup = async ({ name, email, password, phone, gender, DOB } = {})
     }
 
     const hashedPass = await bcrypt.hash(password, HASH_SALT)
-    await UserModel.create({
+    const user = await UserModel.create({
         name, email: normalizedEmail, password: hashedPass, phone, gender, DOB, role: accessRole_enum.user
+    })
+
+
+    const OTP = generateOTP()
+
+    const html = HTMLFormat({
+        header: "Confirme your Email",
+        description: "OTP will be Expired in 2 minutes !!",
+        button: OTP,
+    })
+    await sendEmail({
+        to: user.email,
+        subject: "Email Confirmation",
+        text: "Confirme Your Email",
+        html,
     })
     return
 }
@@ -47,3 +64,45 @@ export const login = async ({ email, password } = {}) => {
     }
     return generateToken(existUser._id, existUser.role)
 }
+
+
+export const resendOTP = async ({ email } = {}) => {
+    try {
+        if (!email || typeof email !== "string") {
+            throw new Error("Email is required", {
+                cause: { status: 400 }
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existUser = await UserModel.findOne({
+            email: normalizedEmail
+        });
+
+        if (!existUser) {
+            throw new Error("Invalid Email Address", {
+                cause: { status: 404 }
+            });
+        }
+
+        const OTP = generateOTP();
+
+        const html = HTMLFormat({
+            header: "Confirm your Email",
+            description: "OTP will expire in 2 minutes!",
+            button: OTP,
+        });
+
+        await sendEmail({
+            to: existUser.email,
+            subject: "Email Confirmation",
+            text: "Confirm Your Email",
+            html,
+        });
+        return true;
+
+    } catch (error) {
+        throw error;
+    }
+};
