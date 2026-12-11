@@ -2,12 +2,13 @@ import DBConnection from "./DB/DBConnection.js"
 import authRouter from './modules/auth/auth.controller.js'
 import userRouter from './modules/user/user.controller.js'
 import postRouter from './modules/post/post.controller.js'
-import { PORT } from "../config/config.service.js"
-import { HTMLFormat, sendEmail } from "./utils/email/sendEmail.js"
+import { redisConnection } from "./DB/redisConnection.js"
+
 
 export default async function bootstrap(app, express) {
     app.use(express.json())
     await DBConnection()
+    await redisConnection()
 
     app.use("/auth", authRouter)
     app.use("/user", userRouter)
